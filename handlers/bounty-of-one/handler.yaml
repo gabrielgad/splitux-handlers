@@ -1,10 +1,12 @@
 # Bounty of One - Splitux Handler
 # Native Linux (Unity) + goldberg (libsteam_api.so). Local-split couch co-op over splitux-together.
 #
-# STATUS: WORKING under splitux-together (2026-06-18). Native .x86_64 (no Proton); goldberg
-# replaces libsteam_api.so (at BountyOfOne_Data/Plugins/libsteam_api.so, Steamworks.NET title,
-# 31 interfaces). Verified headlessly: boots through goldberg with no "Missing interface" exit,
-# renders the main menu, streams clean over together at 1080p (CQP encoder).
+# STATUS: POC 2026-06-18 — native .x86_64 (no Proton; goldberg replaces libsteam_api.so,
+# present at BountyOfOne_Data/Plugins/libsteam_api.so). Steamworks.NET title.
+#
+# VALIDATE: confirm (1) it boots through goldberg with no "Missing interface" exit and
+# renders over together, (2) its co-op is genuinely LOCAL couch (two together seats fold
+# into one instance, both pads) — if online-only, switch to the LAN/online goldberg model.
 
 name: Bounty of One
 exec: BountyOfOne.x86_64

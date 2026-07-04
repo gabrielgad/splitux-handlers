@@ -1,28 +1,27 @@
-# LEGO Party - Splitux Handler
-# Unity + goldberg. Local-split couch co-op over splitux-together.
-
 name: LEGO Party
 exec: "LEGO Party.exe"
-author: splitux
-version: "1.0"
 info: |
   LEGO Party — couch co-op via splitux-together.
   Play: launch it from splitux, then each remote player opens their invite link to join the one shared screen (local players can use a gamepad).
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
+# Unity + goldberg only. LOCAL-SPLITSCREEN couch co-op driven via splitux-together:
+# ONE game instance, N remote together seats funneled in as N controllers.
+platform:
+  platform: manual
+  path_gameroot: "/mnt/games/LEGO Party!"
 steam_appid: 1969370
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/LocalLow/SMG/LEGO® Party!"
 save_steam_id_remap: true
 
-# Local-splitscreen: ONE game instance driven by N seats (couch co-op), not N
-# networked instances.
+# Local-splitscreen: collapse_for_local_split folds all together seats into a
+# single game instance (vs `separate` = one instance per player for online/LAN).
 coop_mode: local-split
 
 # One instance, all pads drive it — nothing to isolate between instances.
 input_isolation: none
 
-# goldberg satisfies the Steam API; local couch co-op needs no networking.
+# goldberg just satisfies the Steam API init; local-split needs no networking.
 goldberg:
   disable_networking: true

@@ -26,31 +26,35 @@ save_steam_id_remap: true
 coop_mode: local-split
 
 # OC2/Unity (InControl) is EVDEV pickup: it reads the gamepad's evdev node
-# directly, ignores SDL_JOYSTICK_DEVICE, and binds the FIRST enumerated pad.
-# Two hard rules learned the hard way:
-#   * DO NOT use evdev isolation. Hiding devices via tmpfs /dev/input does NOT
-#     remove them from /sys, so Unity's udev scan still lists the hidden nodes,
-#     tries to open them, hits ENOENT, and never binds the seat pad — game opens
-#     0 input fds (confirmed this session: evdev isolation = boots but no input).
-#     Same fragility as Godot. So isolation must stay `none`.
+# directly, ignores SDL_JOYSTICK_DEVICE, and opens EVERY pad it can enumerate.
+# Rules learned the hard way:
+#   * `evdev` (the allowlist) is REQUIRED, not forbidden. An old note here said
+#     evdev isolation broke Unity's scan — that was the legacy /dev/null-denylist
+#     behavior. The current allowlist (tmpfs /dev/input + --dev-bind of ONLY this
+#     instance's devices) works: validated live 2026-07-04 in a 4-seat multi-game
+#     session (OC2+Brotato). Without it, `none` lets Unity grab OTHER games'
+#     seat pads too (it opens every Xbox-named pad on the host), and any pad
+#     hotplug/churn elsewhere on the host can SIGABRT its GetJoystickNames scan
+#     mid-game — that killed OC2 twice during multi-game testing.
 #   * Steam Input's decoy "Microsoft X-Box 360 pad 0" (Valve 28de:11ff) crashes
 #     Unity's GetJoystickNames at Awake (SIGABRT, "Primary child shut down") when
 #     present during a together launch — confirmed causally with a synthetic decoy
 #     (3/3 crash with it present, 6/6 boot without). It also steals controller
 #     slot 0 locally. Steam Input MUST be off (the local fix; disabling it made
-#     OC2 work instantly). With it off and no host Sunshine pad streaming, the
-#     seat pad is the only pad present, so Unity binds it.
-input_isolation: none
+#     OC2 work instantly).
+input_isolation: evdev
 
 # goldberg satisfies the Steam API; local couch co-op needs no networking.
 goldberg:
   disable_networking: true
 
-# STATUS: COMPLETE — WORKING under splitux-together (verified 2026-06-24). The
-# long-standing crash (Unity/InControl NULL-derefs on any VIRTUAL seat pad) is
-# solved by giving the seat a REAL USB pad: seat-streamer's raw-gadget backend
-# (xpad360 over /dev/raw-gadget on a dummy_hcd UDC) makes the kernel xpad driver
-# create a genuine "Microsoft X-Box 360 pad" the game accepts. Verified live:
-# OC2 boots (no GetJoystickNames SIGABRT), title -> menu via the remote pad's A
-# press, full gameplay. Needs SEAT_PAD raw-gadget (enable-file or SEAT_PAD_UDC)
-# + dummy_hcd/raw_gadget loaded. Steam Input still must be OFF (decoy crash).
+# STATUS: COMPLETE — WORKING under splitux-together (couch co-op live-validated
+# 2026-07-04, 2 remote seats, both pads driving the shared screen; also ran
+# alongside Brotato in one 4-seat multi-game launch). The long-standing crash
+# (Unity/InControl NULL-derefs on any VIRTUAL seat pad) is solved by giving the
+# seat a REAL USB pad: seat-streamer's raw-gadget backend (xpad360 over
+# /dev/raw-gadget on a dummy_hcd UDC) makes the kernel xpad driver create a
+# genuine "Microsoft X-Box 360 pad" the game accepts. Needs SEAT_PAD raw-gadget
+# (enable-file or SEAT_PAD_UDC) + dummy_hcd/raw_gadget loaded. Steam Input still
+# must be OFF (decoy crash), and the host udev rule untagging the Moonlander's
+# phantom joystick must be in place (99-moonlander-not-joystick.rules).

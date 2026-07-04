@@ -1,13 +1,3 @@
-# LEGO Star Wars: The Skywalker Saga - Splitux Handler
-# goldberg (plain steam_api). Local-split couch co-op over splitux-together.
-#
-# STATUS: WORKING under splitux-together (2026-06-18). Verified headlessly: the
-# game boots through goldberg (steam_api64.dll, 30 interfaces) and renders the
-# language-select screen, streaming clean over together at 1080p60 (CQP encoder).
-# Plain goldberg — the game loads steam_api64 directly, so no steamclient mode is
-# needed; goldberg only satisfies the Steam API init and local couch co-op needs
-# no networking.
-
 name: LEGO Skywalker Saga
 exec: "LEGOSTARWARSSKYWALKERSAGA_DX11.exe"
 author: splitux
@@ -18,18 +8,10 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 920210
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/Roaming/Warner Bros. Interactive Entertainment/LEGO Star Wars - The Skywalker Saga/SAVEDGAMES/STEAM"
 save_steam_id_remap: true
-
-# Local-splitscreen: ONE game instance driven by N seats (couch co-op), not N
-# networked instances.
 coop_mode: local-split
-
-# One instance, all pads drive it — nothing to isolate between instances.
 input_isolation: none
-
-# goldberg satisfies the Steam API; local couch co-op needs no networking.
 goldberg:
   disable_networking: true

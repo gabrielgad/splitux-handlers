@@ -1,0 +1,98 @@
+# Enshrouded - Splitux Handler   [CO-OP VERIFIED 2026-06-27]
+#
+# Keen Games survival/co-op (own "Holistic" engine, Vulkan). Online co-op: each
+# player runs their own instance and joins a shared world over Steam networking,
+# so this is the `separate` model (N goldberg-networked instances), same class as
+# V Rising / Satisfactory.
+#
+# WHY THIS HANDLER NEEDS TWO BACKENDS (keen + goldberg):
+#   Enshrouded's multiplayer is gated on Keen's PROPRIETARY auth backend
+#   (eonlinedb.enshrouded.com:27503), NOT Steam. Until the game logs into that
+#   server it falls back to Host_Offline and creates no lobby, so Goldberg alone
+#   can't bridge it. The `keen` backend runs splitux's bundled keen-emu auth
+#   server on loopback and injects --keenonline-server-data-file, which flips the
+#   game "online"; from there `goldberg` carries the actual Steam lobby discovery
+#   + P2P data. Both are required.
+#
+#   (The scene release also ships ColdClientLoader + gbe_fork's experimental
+#   shim, which never inits under Proton — so we launch enshrouded.exe directly
+#   and let splitux's own self-contained goldberg own the Steam emulation.)
+#
+# VERIFIED 2026-06-27: 2 instances, keen-emu auth -> instA Host_Online -> instB
+# discovers + joins over goldberg LAN -> joiner loads into the host's world
+# ("Player 'EnshJoin' logged in", voxel world streaming). Requires the loopback
+# peer-endpoint fix in the goldberg fork (gbe_fork-splitux, release-p2p-loopback-fix).
+
+name: Enshrouded
+
+# Loose (non-Steam) scene install: NOT in the Steam library, so use the `manual`
+# platform (else splitux does a Steam-app lookup on steam_appid and aborts with
+# "Steam app 1203620 not found or not installed"). path_gameroot points AT the
+# Enshrouded/ subfolder so exec is the game exe directly (NOT _LAUNCHER.exe /
+# ColdClientLoader — splitux injects goldberg). steam_appid stays set below so
+# the goldberg + keen backends still get the appid.
+platform:
+  platform: manual
+  path_gameroot: /mnt/games/Enshrouded.v0.9.1.2/Enshrouded
+exec: enshrouded.exe
+spec_ver: 3
+author: gabrielgad
+version: "1.0-coop-verified"
+info: |
+  Enshrouded — online co-op (shared world over Steam networking), Keen-gated.
+  Play: one player hosts a world ("Host Public"); the others join the host's
+        session. Each splitux seat is its own instance with a distinct goldberg
+        Steam user, authenticated through splitux's bundled keen-emu and bridged
+        over goldberg's LAN emulation. Within together, remote seats are streamed.
+  Backends: keen (auth gate) + goldberg (lobby + P2P). Both required.
+  Avoid: the bundled _LAUNCHER.exe (ColdClientLoader) — splitux supplies the
+        working self-contained goldberg, so launch enshrouded.exe directly.
+
+steam_appid: 1203620
+
+# Vulkan title; GE-Proton10-34 reaches world-load + co-op cleanly on this box.
+#
+# A/B TESTED (2026-07-01): 2-instance concurrent launches lose instance 0
+# (the FIRST-launched, deterministically — not a flaky race) after "Primary
+# child shut down!" with no crash logged for it specifically. Blanking this
+# (routing through umu-run instead of GE-Proton's script directly) did NOT
+# fix it — instance 0 still died the same way — which RULES OUT Wine's
+# builtin steam.exe stub as the cause (proton.rs's direct-proton path would
+# hit it, umu-run's UMU_ID path wouldn't; both failed identically). Reverted
+# to the known-good direct-proton config; the real cause is something in
+# splitux's own instance-0-vs-instance-1 launch sequencing, still open.
+proton_path: "GE-Proton10-34"
+
+# Fullscreen the game in gamescope (-f). Online co-op = one full-output instance,
+# so own the whole monitor: fills it at native 1080p (the game otherwise boots a
+# ~720p floating window) AND confines the cursor to the output, so the pointer
+# can't drift onto the host desktop / other monitor while playing.
+fullscreen: true
+
+# Heavy world load + shader compile — give each instance time before the next.
+pause_between_starts: 15.0
+
+# Online co-op = one game process per player, networked (NOT couch local-split).
+coop_mode: separate
+
+# Keen online-backend emulator: splitux runs the bundled keen-emu auth server on
+# loopback and injects --keenonline-server-data-file so the game authenticates
+# against it (-> game goes online). Address must be a free loopback port; the emu
+# writes it into the data file the game reads.
+keen:
+  addr: "127.0.0.1:27503"
+
+# Goldberg carries co-op once Keen says "online": Enshrouded's session join rides
+# Steam networking, so keep networking ON. Public lobby + auto-invite so the
+# instances discover each other over goldberg LAN without a friends list.
+goldberg:
+  disable_networking: false
+  settings:
+    force_lobby_type.txt: "2"
+    invite_all.txt: ""
+
+# Enshrouded keeps its cache + saves under AppData/Local/enshrouded (confirmed
+# from the boot log: vk_pipeline_cache.bin under AppData/Local/enshrouded/caches).
+# Anchor the savegame tree so a real world can be carried in/out per session.
+# TODO: confirm exact world-save subdir before enabling save_sync_back.
+original_save_path: "AppData/Local/enshrouded"

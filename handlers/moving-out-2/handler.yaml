@@ -1,10 +1,12 @@
 # Moving Out 2 - Splitux Handler
 # Windows (Unity/il2cpp) + goldberg (steam_api64.dll). Local-split couch co-op over splitux-together.
 #
-# STATUS: WORKING under splitux-together (2026-06-18). Windows mo2.exe under Proton;
-# goldberg replaces mo2_Data/Plugins/x86_64/steam_api64.dll (Steamworks.NET). Boots
-# through goldberg and renders/streams over together (user-confirmed). Sequel to the
-# shipped Moving Out (same studio) — a textbook 1-4 player local couch co-op.
+# STATUS: POC 2026-06-18 — Windows mo2.exe under Proton; goldberg replaces
+# mo2_Data/Plugins/x86_64/steam_api64.dll (Steamworks.NET). Sequel to the shipped
+# Moving Out (same studio) — a textbook 1-4 player local couch co-op.
+#
+# VALIDATE: boots through goldberg (no Missing-interface exit), reaches menu, streams;
+# confirm the couch-fold (two seats -> one instance, both pads).
 
 name: Moving Out 2
 exec: "mo2.exe"
@@ -16,7 +18,6 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 1641700
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/LocalLow/Team17 Digital Limited/Moving Out 2"
 save_steam_id_remap: true

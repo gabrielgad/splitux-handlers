@@ -29,12 +29,3 @@ input_isolation: none
 # goldberg satisfies the Steam API; local couch co-op needs no networking.
 goldberg:
   disable_networking: true
-
-# STATUS 2026-06-23: Windows build under Proton 9 (user forced via umu 9) — the
-# native Linux build's shader bug is gone, BUT MONACO.exe HANGS in splitux at
-# 0% CPU (STAT SNs, sleeping) BEFORE creating any window → splitux "No gamescope
-# windows found". Not the prefix (clean None->9.0-203 rebuild same result), not
-# d3d/gamescope (other Proton games map fine). Hangs at Steam/XNA init = likely a
-# goldberg emulation incompat (Monaco waits on a Steam callback goldberg doesn't
-# fire; the user's DIRECT umu run worked because it used real Steam). Needs deeper
-# goldberg/XNA debugging — held uncommitted. ProtonDB: Gold (Windows-under-Proton).

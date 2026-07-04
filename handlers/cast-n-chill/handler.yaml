@@ -1,10 +1,8 @@
 # Cast n Chill - Splitux Handler
 # Unity + goldberg. Local-split couch co-op over splitux-together.
 #
-# VALIDATED 2026-06-17: boots + streams clean (no goldberg interface popup);
-# local-split couch via together. (Menu input flicker when driving both seats
-# from two tabs on ONE machine is a test-rig artifact — lost keyup on the
-# unfocused tab — not a handler issue; fine with 2 players / 2 gamepads.)
+# STATUS: STAGED / UNCONFIRMED — authored 2026-06-17 off the LEGO Party template.
+# Verify two together seats fold into one instance and both pads drive it.
 
 name: Cast n Chill
 exec: "castnchill.exe"
@@ -16,7 +14,6 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 3483740
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/LocalLow/Wombat Brawler/Cast n Chill"
 

@@ -6,18 +6,18 @@ spec_ver: 3
 
 # Steam app ID (auto-detects install location)
 steam_appid: 780310
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "Documents/The Riftbreaker"
 
 # Executable path relative to game root
 exec: bin/riftbreaker_win_release.exe
 
+# Use direct Proton instead of umu-run
+proton_path: "Proton - Experimental"
+
 # Goldberg settings
-goldberg:
-  settings:
-    force_lobby_type.txt: "2"
-    invite_all.txt: ""
+goldberg.settings.force_lobby_type.txt: "2"
+goldberg.settings.invite_all.txt: ""
 
 # Game config patches - disable Steam networking to use native LAN
 game_patches:

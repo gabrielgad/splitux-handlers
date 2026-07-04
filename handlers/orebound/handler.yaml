@@ -1,20 +1,25 @@
-# Orebound - Splitux Handler
-# UE5 + goldberg. Online co-op via in-game Steam-session hosting.
-
 name: Orebound
 exec: OreBound.exe
-author: splitux
-version: "1.0"
 info: |
   Orebound — online co-op via splitux.
   Play: the host starts a game, the others join via the in-game server browser / friends list.
   Avoid: one instance per player; the first join can take a few seconds.
 spec_ver: 3
+# Loose (non-Steam) install: Manual platform wins for LOCATION; steam_appid still
+# feeds the goldberg emu's appid. The Engine/ tree lives under game/, so the game
+# root is the game/ subdir.
+platform:
+  platform: manual
+  path_gameroot: /mnt/games/Orebound.v2026.05.03/game
 steam_appid: 2467810
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/Local/OreBound/Saved/SaveGames"
 
+# UE5 + goldberg, online co-op. Starting with plain goldberg: if Orebound's co-op
+# is Steam lobby + ISteamNetworking P2P (typical for "online co-op"), goldberg
+# relays P2P over the shared loopback broadcast co-located with no netns needed.
+# If it turns out to use a UE LAN beacon / direct-IP listen server (like Belts),
+# switch these to true (bridged_lan + p2p_bridge).
 goldberg:
   bridged_lan: false
   p2p_bridge: false

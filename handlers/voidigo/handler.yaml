@@ -1,10 +1,8 @@
 # Voidigo - Splitux Handler
 # GameMaker + goldberg. Local-split couch co-op over splitux-together.
 #
-# VALIDATED 2026-06-17: collapse_for_local_split folds 2 together seats into ONE
-# voidigo.exe with both pads wired into its SDL device list; steam_interfaces.txt
-# auto-gen clears the goldberg "Missing interface" exit; streams clean 60fps over
-# together (60 is the game's GameMaker fps lock, not an encoder cap).
+# STATUS: STAGED / UNCONFIRMED — authored 2026-06-17 off the LEGO Party template.
+# Verify two together seats fold into one instance and both pads drive it.
 
 name: Voidigo
 exec: "voidigo.exe"

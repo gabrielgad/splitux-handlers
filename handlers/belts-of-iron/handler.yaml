@@ -1,20 +1,25 @@
-# Belts of Iron - Splitux Handler
-# UE5 + goldberg. Co-op via the in-game LAN/Steam session.
-
 name: Belts of Iron
 exec: BeltsOfIron.exe
-author: splitux
-version: "1.0"
 info: |
   Belts of Iron — online co-op via splitux.
   Play: the host opens a LAN/Steam game from the menu, the others join the host's session.
   Avoid: one instance per player; the first join can take a few seconds.
 spec_ver: 3
+# Loose (non-Steam) install: Manual platform wins for LOCATION, while steam_appid
+# still feeds the goldberg emu's appid (get_steam_appid falls back to it).
+platform:
+  platform: manual
+  path_gameroot: /mnt/games/Belts.of.Iron
 steam_appid: 3427850
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/Local/BeltsOfIron/Saved/Worlds"
 
 goldberg:
-  bridged_lan: true
-  p2p_bridge: true
+  bridged_lan: true     # per-instance netns+bridge (distinct LAN hosts)
+  p2p_bridge: true      # raw-UDP <-> legacy-Steam-P2P bridge (GSE_IP_P2P_BRIDGE)
+
+# Belts of Iron is keyboard/mouse-driven; a gamepad player gets controller→mouse
+# translation (right stick = cursor, triggers = click, face buttons = enter/esc/
+# tab). Seats assigned a real kb/mouse are unaffected.
+gptokeyb:
+  profile: mouse_only

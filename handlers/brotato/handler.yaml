@@ -1,5 +1,6 @@
 # Brotato - Splitux Handler
-# Top-down roguelite shooter (Godot, native Linux). Local-split couch co-op.
+# Top-down roguelite shooter (Godot, native Linux). Uncaps well past 200fps,
+# so it's the capture-rate test vehicle for the 200fps tier.
 
 name: Brotato
 exec: Brotato.x86_64
@@ -11,7 +12,6 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 1942280
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "~/.local/share/Brotato"
 save_steam_id_remap: true
@@ -19,18 +19,26 @@ pause_between_starts: 3.0
 
 # Local-splitscreen co-op: ONE game process driven by N controllers (couch
 # co-op), not N networked instances. splitux-together folds all together
-# players into a single instance + N remote seats. Default is `separate` (one
-# instance per player = online/LAN, e.g. V Rising, Terraria).
+# players into a single instance + N remote seats. Default would be `separate`
+# (one instance per player = online/LAN, e.g. V Rising).
 coop_mode: local-split
 
-# Godot does its own udev joystick scan and aborts on any device it can't open,
-# so it can't be isolated by hiding devices (/dev/null OR absent node). `none` =
-# no device hiding. Correct for local-split: one game instance, so all pads
-# drive it and there's nothing to isolate from. (SDL2 games keep the default
-# `evdev` allowlist, which they tolerate.)
+goldberg.settings.force_lobby_type.txt: "2"
+goldberg.settings.invite_all.txt: ""
+
+# Godot's joystick scan aborts on ANY device it can't open, and udev lists every
+# device from /sys regardless of how you hide the node (/dev/null OR absent). So
+# Godot can't be isolated by hiding — it needs every listed node openable.
+# `none` = no device hiding. Correct here: local-split is one game instance, so
+# there's nothing to isolate from anyway (all pads drive the one game).
 input_isolation: none
 
-goldberg:
-  settings:
-    force_lobby_type.txt: "2"
-    invite_all.txt: ""
+# PAD PICKUP (root-caused 2026-07-04): Brotato's custom Godot ("3.7.dev") treats
+# SDL_JOYSTICK_DEVICE as the AUTHORITATIVE pad list — when set, it opens ONLY
+# those paths (its udev monitor never opens hotplugged pads). splitux must join
+# multiple pads with ':' (SDL's list separator); a comma-joined list is read as
+# one bogus path -> ENOENT -> ZERO pads (that broke every 2-seat launch until
+# the colon fix). 2-seat couch co-op live-validated 2026-07-04, including in a
+# 4-seat multi-game launch alongside Overcooked 2.
+
+# STATUS: COMPLETE — 1- and 2-seat together couch co-op live-validated 2026-07-04.

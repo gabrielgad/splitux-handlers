@@ -1,11 +1,13 @@
 # Lovers in a Dangerous Spacetime - Splitux Handler
 # Native Linux (Unity) + goldberg (libsteam_api.so). Local-split couch co-op over splitux-together.
 #
-# VALIDATED 2026-06-18: native Linux (Unity) + goldberg (libsteam_api.so 32+64-bit, 23
-# interfaces) boots clean — no "Missing interface" exit — window in 1.0s, streams over
-# together. THE classic 1-4 player local couch co-op game (shared-screen); ldd clean (no
-# missing libs). Confirmed via single-seat smoke; couch-fold assumed from the local-split
-# model (genuine local couch game, so collapse_for_local_split is correct).
+# STATUS: STAGED — authored 2026-06-18 off the VALIDATED Lumencraft template (native .x86_64,
+# no Proton). THE classic 1-4 player local couch co-op game (shared-screen) — a strong
+# local-split fit. ldd is clean (no missing libs), Steamworks present.
+#
+# VALIDATE: boots through goldberg (no Missing-interface exit), reaches menu, streams;
+# confirm the couch-fold (two seats -> one instance, both pads). Genuine local couch game,
+# so collapse_for_local_split is the right model.
 
 name: Lovers in a Dangerous Spacetime
 exec: LoversInADangerousSpacetime.x86_64
@@ -17,7 +19,6 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 252110
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "~/.local/share/LoversInADangerousSpacetime"
 

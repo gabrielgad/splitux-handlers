@@ -1,0 +1,93 @@
+# ELDEN RING - Splitux Handler   [BOOT-VERIFIED 2026-06-25]
+#
+# Two instances reach the ELDEN RING title screen via the bench at
+# ~/Code/eos-test/eldenring-test (Seamless Co-op + Goldberg, 1.16.1, EAC bypassed).
+# MP join over Goldberg LAN not yet smoke-tested. This protects the appid from the
+# cold-game reaper too (steam-reaper keys off steam_appid).
+#
+# Approach: ER co-op is normally summon-sign + FromSoft-server gated. The LAN path
+# is the Seamless Co-op mod (LukeYui), which replaces matchmaking with always-on
+# Steam-lobby co-op that Goldberg emulates. Its launcher runs eldenring.exe DIRECTLY
+# (not start_protected_game.exe) → no Easy Anti-Cheat. Backend: pure Goldberg.
+#
+# THREE THINGS WERE REQUIRED TO BOOT (all the hard-won lessons):
+#  A. VERSION PIN. Seamless 1.9.8 only runs ER build 21034490 (1.16.1, Dec 2025).
+#     1.16.1→1.16.2 changed ONLY eldenring.exe (depot 1245624; regulation.bin is
+#     byte-identical). So overlay the 1.16.1 eldenring.exe over the live 1.16.2
+#     install — no 54GB redownload. Get it via DepotDownloader:
+#       depot 1245624 @ manifest 7017181152898342588  (eldenring.exe, ~87MB)
+#  B. THE "Update required" GATE IS AN ONLINE CHECK, *not* a build_id/exe/regulation
+#     check. ersc.dll is Themida-packed (can't static-patch) and does a self-update
+#     check to raw.githubusercontent.com. It FAILS OPEN when it can't resolve that
+#     host → blackhole raw.githubusercontent.com for the instance and it launches.
+#     (Goldberg build_id / appmanifest spoofs do NOTHING — proven dead ends.)
+#  C. EAC BYPASS via the Seamless launcher (already handled by exec: below).
+
+name: ELDEN RING
+# The Seamless Co-op launcher (sits beside eldenring.exe once the mod is
+# installed; v1.9.x ships it as ersc_launcher.exe). It injects ersc.dll and starts
+# eldenring.exe directly — skipping start_protected_game.exe, so EAC never loads.
+# Verified layout against the bench at ~/Code/eos-test/eldenring-test.
+exec: Game/ersc_launcher.exe
+author: gabrielgad
+version: "0.1-wip"
+info: |
+  ELDEN RING — LAN co-op via Seamless Co-op + Goldberg (WIP, untested).
+  Play: every player must share the same `cooppassword` in
+        SeamlessCoop/ersc_settings.ini; one player loads a co-op save, the rest
+        join via the seamless session.
+  Avoid: do NOT launch start_protected_game.exe (boots EAC). Seamless uses
+        separate .co2 save files, so solo saves are untouched.
+spec_ver: 3
+steam_appid: 1245620
+
+# ER stores saves under AppData/Roaming/EldenRing/<steamID64>/ — folder is named
+# by Steam ID, so per-profile Goldberg IDs need remap. Seamless saves are .co2.
+original_save_path: "AppData/Roaming/EldenRing"
+save_steam_id_remap: true
+
+# ER + the Seamless launcher want a recent Proton. Experimental matches the other
+# Windows handlers here; GE-Proton is the usual fallback if the launcher misbehaves.
+proton_path: "Proton - Experimental"
+
+# Heavy title — give each instance time to reach the main menu before the next
+# starts (matches the UE/heavy-game convention used by Satisfactory/Palworld).
+pause_between_starts: 15.0
+
+# One ER process per player, each joining the seamless session over LAN.
+coop_mode: separate
+
+# Goldberg carries the co-op directly: Seamless Co-op uses Steam lobbies + P2P,
+# which gbe_fork emulates on LAN. Keep Steam networking on; public lobby type +
+# auto-invite so the instances discover each other without a friends list.
+goldberg:
+  disable_networking: false
+  settings:
+    force_lobby_type.txt: "2"
+    invite_all.txt: ""
+
+# Seamless Co-op is a manual install (no Thunderstore source). Drop its contents
+# (ersc.dll, launch_elden_ring_seamlesscoop.exe, SeamlessCoop/ersc_settings.ini)
+# into the game's Game/ folder next to eldenring.exe.
+required_mods:
+  - name: "Elden Ring Seamless Co-op"
+    description: "Always-on Steam-lobby co-op; bypasses FromSoft servers + EAC."
+    url: "https://github.com/LukeYui/EldenRingSeamlessCoopRelease/releases/latest"
+    dest_path: "overlay/Game"
+    file_pattern: "*.dll"
+
+# SPLITUX ENGINE WORK NEEDED to turn this from "bench-boots" into a real handler:
+#  * Per-instance host blackhole. splitux must blackhole raw.githubusercontent.com
+#    for each ER instance. A bind-mounted /etc/hosts ALONE is ignored (systemd-
+#    resolved at 127.0.0.53 reads the host's real hosts) — you MUST also bind a fake
+#    /etc/nsswitch.conf with 'hosts: files' first. (bench does exactly this; see
+#    test-seamless-coop.sh hostsbind.) Consider a handler field like `block_hosts:`.
+#  * Version-pin overlay: drop the 1.16.1 eldenring.exe into the per-instance overlay
+#    over the live game (bench DOWNGRADE_DIR mechanism).
+#
+# STILL TO SMOKE-TEST (boot works; co-op does not yet):
+#  1. Does seamless's Steam-lobby co-op actually bridge multiple Goldberg instances
+#     on one box? May need networking_sockets:true / custom_broadcasts.txt.
+#  2. Shared cooppassword: wire it once so every instance matches automatically.
+#  3. Perf: 2+ ER instances on one GPU is brutal — likely a streamed-seat
+#     (splitux-together) target, not true local split.

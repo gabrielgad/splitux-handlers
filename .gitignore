@@ -1,7 +1,4 @@
-
-# Game art is fetched from the Steam CDN by appid via scripts/fetch-art.py
-# (run after install), not committed — keeps the registry to handler config only.
-handlers/*/icon.jpg
-handlers/*/box_art.jpg
-handlers/*/hero.jpg
-handlers/*/logo.png
+# Game art (icon.jpg, hero.jpg, logo.png, box_art.jpg) is now COMMITTED so the
+# registry shows real icons/banners for every handler without each client having
+# to run scripts/fetch-art.py first. Re-generate/refresh it with that script
+# (pulls from the Steam CDN by appid) and commit the result.

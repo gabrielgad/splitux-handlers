@@ -1,7 +1,8 @@
 # Nuclear Throne - Splitux Handler
 # GameMaker + goldberg. Local-split couch co-op over splitux-together.
 #
-# VALIDATED 2026-06-17: boots + streams clean (60fps internal cap); local-split couch via together.
+# STATUS: STAGED / UNCONFIRMED — authored 2026-06-17 off the LEGO Party template.
+# Verify two together seats fold into one instance and both pads drive it.
 
 name: Nuclear Throne
 exec: "nuclearthrone.exe"
@@ -13,11 +14,15 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 242680
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/Local/nuclearthrone"
 
+# Local-splitscreen: ONE game instance driven by N seats (couch co-op).
 coop_mode: local-split
+
+# One instance, all pads drive it — nothing to isolate between instances.
 input_isolation: none
+
+# goldberg satisfies the Steam API; local couch co-op needs no networking.
 goldberg:
   disable_networking: true

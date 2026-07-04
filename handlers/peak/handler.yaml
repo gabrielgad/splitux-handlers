@@ -4,27 +4,23 @@
 name: PEAK
 exec: PEAK.exe
 author: splitux
-version: "1.1"
+version: "1.2"
 info: |
   PEAK — online co-op via splitux.
   Play: the host creates a game, the others join from the in-game lobby (Photon-backed).
   Avoid: needs the bundled LocalMultiplayer mod; one instance per player.
 spec_ver: 3
 steam_appid: 3527290
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/LocalLow/LandCrab/PEAK"
 proton_path: "Proton - Experimental"
 pause_between_starts: 5.0
 
-photon:
-  config_path: "AppData/LocalLow/LandCrab/PEAK/LocalMultiplayer/global.cfg"
-  shared_files:
-    - "AppData/LocalLow/LandCrab/PEAK/LocalMultiplayer/GlobalSave"
+standalone:
+  community: peak
+  plugins:
+    - quackandcheese/LocalMultiplayer
 
-required_mods:
-  - name: "LocalMultiplayer"
-    description: "Steam account spoofing for local co-op"
-    url: "https://thunderstore.io/c/peak/p/quackandcheese/LocalMultiplayer/"
-    dest_path: "overlay/BepInEx/plugins"
-    file_pattern: "*.dll"
+photon.config_path: "AppData/LocalLow/LandCrab/PEAK/LocalMultiplayer/global.cfg"
+photon.shared_files:
+  - "AppData/LocalLow/LandCrab/PEAK/LocalMultiplayer/GlobalSave"

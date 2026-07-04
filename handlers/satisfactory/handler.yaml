@@ -14,7 +14,6 @@ info: |
   Avoid: the first join can sit on "Joining game..." while the world streams — give it time.
 spec_ver: 3
 steam_appid: 526870
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "AppData/Local/FactoryGame/Saved/SaveGames"
 save_steam_id_remap: true
@@ -33,6 +32,12 @@ pause_between_starts: 15.0
 # accept/connect handshake so the splitux-vs-bench EOS-join delta (E007) is
 # visible. Remove once the splitux EOS join is confirmed working.
 env: "EOSLAN_LOCALHOST_MODE=1 EOSLAN_P2P_BASE_PORT=47777 EOSLAN_DEBUG=1"
+
+# DELTA TEST: the working bench launches the game `-windowed`; splitux launched it
+# with no args -> exclusive/borderless fullscreen. A fullscreen UE surface that
+# isn't focused (two fullscreen windows on one niri output) throttles/pauses,
+# which can stall the EOS session->travel migration (E007). Match the bench.
+args: "-windowed -ResX=1280 -ResY=720"
 
 # EOS emulator: provides the sessions + friends/presence + P2P that Satisfactory's
 # EOS co-op rides on. (appid is informational; the emu derives identity from the

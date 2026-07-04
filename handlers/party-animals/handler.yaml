@@ -27,5 +27,3 @@ goldberg:
   settings:
     force_lobby_type.txt: "2"
     invite_all.txt: ""
-
-# boot-smoke 2026-06-23 FAILED: PartyAnimals.exe launches + goldberg hooks (31 ifaces) but no window — EasyAntiCheat + online-required; goldberg-offline does not satisfy it. Hard case (anticheat); held uncommitted.

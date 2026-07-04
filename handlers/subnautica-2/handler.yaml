@@ -9,7 +9,7 @@
 name: Subnautica 2
 # Project shipping exe (self-inits its UE project + EOS; validated launching it
 # directly on the bench). Not the root Subnautica2.exe bootstrap.
-exec: Subnautica2-Win64-Shipping.exe
+exec: Subnautica2/Binaries/Win64/Subnautica2-Win64-Shipping.exe
 author: splitux
 version: "1.0"
 info: |

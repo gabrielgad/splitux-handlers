@@ -1,10 +1,7 @@
 # Chronicon - Splitux Handler
 # Native Linux + goldberg (libsteam_api.so). Local-split couch co-op over splitux-together.
 #
-# VALIDATED 2026-06-18: boots clean through the Steam scout runtime + goldberg
-# (libsteam_api.so, 31 interfaces), reaches the game, streams over together. No
-# manual game-dir edits — the runtime provides the old Debian libs. 4-player ARPG
-# with local (shared-screen) co-op.
+# STATUS: STAGED 2026-06-18. 4-player ARPG with local (shared-screen) co-op.
 #
 # RUNTIME: scout. Chronicon is built against the Steam Linux Runtime (scout) — like
 # most older native Steam titles — so it needs that runtime's old Debian libs
@@ -25,7 +22,6 @@ info: |
   Avoid: there's no in-game multiplayer menu — everyone shares a single screen and save.
 spec_ver: 3
 steam_appid: 375480
-
 # Save location (auto-resolved via appid for Proton; ~ paths used as-is).
 original_save_path: "~/.config/Chronicon/save"
 
